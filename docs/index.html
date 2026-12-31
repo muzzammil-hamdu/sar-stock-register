@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#11224d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>SAR Enterprises — Stock Register</title>
   <meta name="claude:search" content="A stock register for SAR Enterprises. Add items, record stock entry and exit, and see balance, value, low stock and each item’s history. A navy signboard header with green inward and red outward marks.">
 
@@ -46,7 +49,11 @@
       font-family: "Public Sans", system-ui, sans-serif;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
     }
+    input, select, textarea { font-size: 16px; }
+    @media (min-width: 640px) { input, select, textarea { font-size: 0.875rem; } }
     .font-display { font-family: "Bricolage Grotesque", system-ui, sans-serif; }
     
     /* Custom subtle scrollbar for tables */
@@ -107,7 +114,7 @@
         </div>
 
         <!-- Right Controls: Status Badge & Theme Toggle -->
-        <div class="flex items-center gap-2.5 self-start sm:self-center">
+        <div class="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto self-start sm:self-center">
           <span id="status" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 text-slate-100 border border-white/15 backdrop-blur-sm">
             <span class="w-2 h-2 rounded-full bg-gold-500 animate-pulse" id="statusDot"></span>
             <span id="statusText">Opening register…</span>
@@ -140,7 +147,7 @@
 
     <!-- 2. MODERN TAB NAVIGATION -->
     <nav id="nav" aria-label="Main Navigation"
-      class="flex items-center gap-1.5 p-1.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto table-scroll">
+      class="sticky top-2 z-30 flex items-center gap-1.5 p-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto table-scroll">
       <!-- Populated dynamically by show() -->
     </nav>
 
@@ -227,7 +234,7 @@
           </label>
 
           <label class="block space-y-1.5">
-            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Quantity *</span>
+            <span id="ql" class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Quantity *</span>
             <input name="qty" type="number" min="0.01" step="any" required placeholder="e.g. 10"
               class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
           </label>
@@ -348,14 +355,14 @@
         </label>
 
         <label class="block space-y-1.5">
-          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Purchase Rate (₹) *</span>
-          <input name="rate" type="number" min="0" step="any" required placeholder="0.00"
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Opening Quantity</span>
+          <input name="qty" type="number" min="0" step="any" value="0" placeholder="0"
             class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
         </label>
 
         <label class="block space-y-1.5">
-          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Low Stock Alert At</span>
-          <input name="min" type="number" min="0" step="any" value="0"
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Purchase Rate (₹) *</span>
+          <input name="rate" type="number" min="0" step="any" required placeholder="0.00"
             class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
         </label>
 
@@ -672,6 +679,7 @@
       const delta = type === 'in' ? qty : -qty;
       const next = N(cur + delta);
 
+      $('#ql').textContent = `Quantity (${item.unit}) *`;
       $('#prevCurrent').textContent = `${cur} ${item.unit}`;
       $('#prevChange').textContent = qty > 0 ? `${type === 'in' ? '+' : '−'}${N(qty)} ${item.unit}` : '0';
       $('#prevChange').className = `font-bold ${type === 'in' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
@@ -693,7 +701,7 @@
 
       const categories = [...new Set(its.map(([, i]) => (i.cat || '').trim()).filter(Boolean))].sort();
       const totalVal = its.reduce((sum, [id, i]) => sum + bal(id) * Number(i.rate || 0), 0);
-      const lowCount = its.filter(([id, i]) => bal(id) <= Number(i.min || 0)).length;
+      const totalQty = N(its.reduce((sum, [id]) => sum + bal(id), 0));
 
       const td = es.filter(([, e]) => e.date === today());
       const tdInCount = td.filter(([, e]) => e.type === 'in').length;
@@ -706,13 +714,13 @@
       $('#stats').innerHTML = `
         <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Items</span>
-            <span class="w-8 h-8 rounded-lg bg-navy-900/10 dark:bg-slate-800 text-navy-900 dark:text-gold-400 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Stock In (Total Qty)</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
             </span>
           </div>
-          <div class="mt-2 font-display text-3xl font-extrabold text-slate-900 dark:text-white">${its.length}</div>
-          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">${categories.length} ${categories.length === 1 ? 'category' : 'categories'}</div>
+          <div class="mt-2 font-display text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">${totalQty}</div>
+          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">Units currently in stock</div>
         </div>
 
         <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
@@ -724,19 +732,16 @@
           <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">Current valuation at cost</div>
         </div>
 
-        <button type="button" id="kpiLowBtn"
-          class="text-left bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border ${lowCount > 0 ? 'border-amber-300 dark:border-amber-700/60 hover:border-amber-400' : 'border-slate-200 dark:border-slate-800'} shadow-sm flex flex-col justify-between transition-all cursor-pointer group">
-          <div class="flex items-center justify-between w-full">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Low / Out of Stock</span>
-            <span class="w-8 h-8 rounded-lg ${lowCount > 0 ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400' : 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400'} flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Items</span>
+            <span class="w-8 h-8 rounded-lg bg-navy-900/10 dark:bg-slate-800 text-navy-900 dark:text-gold-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
             </span>
           </div>
-          <div class="mt-2 font-display text-3xl font-extrabold ${lowCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}">${lowCount}</div>
-          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400 group-hover:text-navy-900 dark:group-hover:text-gold-400 transition-colors">
-            ${lowCount > 0 ? 'Click to filter attention items →' : 'All stock levels healthy'}
-          </div>
-        </button>
+          <div class="mt-2 font-display text-3xl font-extrabold text-slate-900 dark:text-white">${its.length}</div>
+          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">${categories.length} ${categories.length === 1 ? 'category' : 'categories'}</div>
+        </div>
 
         <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
           <div class="flex items-center justify-between">
@@ -777,11 +782,9 @@
       // Render Status Filter Pills
       const pills = [
         { k: 'all', label: 'All' },
-        { k: 'ok', label: 'Available' },
-        { k: 'low', label: 'Low Stock' },
+        { k: 'ok', label: 'In Stock' },
         { k: 'out', label: 'Out of Stock' },
       ];
-      if (statusFilter === 'attention') pills.push({ k: 'attention', label: 'Low / Out' });
 
       $('#statusPills').innerHTML = pills.map(p => {
         const active = statusFilter === p.k;
@@ -801,10 +804,8 @@
         const matchesQ = !q || (i.name + ' ' + (i.code || '') + ' ' + (i.cat || '')).toLowerCase().includes(q);
         const matchesCat = !cat || (i.cat || '') === cat;
         let matchesStatus = true;
-        if (statusFilter === 'ok') matchesStatus = b > i.min;
-        else if (statusFilter === 'low') matchesStatus = b > 0 && b <= i.min;
+        if (statusFilter === 'ok') matchesStatus = b > 0;
         else if (statusFilter === 'out') matchesStatus = b <= 0;
-        else if (statusFilter === 'attention') matchesStatus = b <= i.min;
         return matchesQ && matchesCat && matchesStatus;
       });
 
@@ -847,9 +848,7 @@
                 const b = bal(id);
                 const statusBadge = b <= 0
                   ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 whitespace-nowrap">Out of stock</span>`
-                  : b <= i.min
-                  ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 whitespace-nowrap">Low stock</span>`
-                  : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 whitespace-nowrap">Available</span>`;
+                  : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 whitespace-nowrap">In stock</span>`;
 
                 return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                   <td class="px-4 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">${E(i.name)}</td>
@@ -862,13 +861,13 @@
                   <td class="px-4 py-3 whitespace-nowrap text-right">
                     <div class="inline-flex items-center gap-1.5">
                       <button type="button" data-quick-in="${E(id)}" title="Quick Stock Entry"
-                        class="px-2 py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 transition-colors cursor-pointer">+ In</button>
+                        class="px-3 py-2 sm:px-2 sm:py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 transition-colors cursor-pointer">+ In</button>
                       <button type="button" data-quick-out="${E(id)}" title="Quick Stock Exit"
-                        class="px-2 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50 transition-colors cursor-pointer">- Out</button>
+                        class="px-3 py-2 sm:px-2 sm:py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50 transition-colors cursor-pointer">- Out</button>
                       <button type="button" data-view="${E(id)}"
-                        class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition-colors cursor-pointer">History</button>
+                        class="px-3 py-2 sm:px-2.5 sm:py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition-colors cursor-pointer">History</button>
                       <button type="button" data-del="items/${E(id)}"
-                        class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-900/30 transition-colors cursor-pointer">Delete</button>
+                        class="px-3 py-2 sm:px-2.5 sm:py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-900/30 transition-colors cursor-pointer">Delete</button>
                     </div>
                   </td>
                 </tr>`;
@@ -1121,14 +1120,45 @@
       busy = false;
     }
 
-    $('#if').onsubmit = e => submit(e, 'items', v => ({
-      name: v.name.trim(),
-      code: (v.code || '').trim(),
-      cat: (v.cat || '').trim(),
-      unit: v.unit,
-      rate: +v.rate,
-      min: +v.min
-    }), 'Item added to register.');
+    $('#if').onsubmit = async e => {
+      e.preventDefault();
+      if (busy) return;
+      const f = e.target;
+      const v = Object.fromEntries(new FormData(f));
+      const itemId = uid();
+      const openingQty = Number(v.qty || 0);
+      const rate = +v.rate;
+
+      busy = true;
+      const ok = await write('items', itemId, {
+        name: v.name.trim(),
+        code: (v.code || '').trim(),
+        cat: (v.cat || '').trim(),
+        unit: v.unit,
+        rate
+      });
+
+      if (ok) {
+        if (openingQty > 0) {
+          await write('entries', uid(), {
+            type: 'in',
+            item: itemId,
+            qty: openingQty,
+            rate,
+            date: today(),
+            party: 'Opening Stock',
+            bill: '',
+            at: Date.now()
+          });
+          say(`Item added with ${openingQty} ${v.unit} opening stock.`, 'success');
+        } else {
+          say('Item added to register.', 'success');
+        }
+        f.reset();
+        updatePreview();
+      }
+      busy = false;
+    };
 
     $('#ef').onsubmit = e => submit(e, 'entries', v => {
       const q = +v.qty;
@@ -1280,11 +1310,11 @@
     $('#exportItemsCsv').addEventListener('click', () => {
       const its = Object.entries(data.items).sort((a, b) => a[1].name.localeCompare(b[1].name));
       if (!its.length) return say('No items to export.', 'error');
-      const header = ['Item Name', 'Code', 'Category', 'In Stock', 'Unit', 'Rate (INR)', 'Value (INR)', 'Low Alert At', 'Status'];
+      const header = ['Item Name', 'Code', 'Category', 'In Stock', 'Unit', 'Rate (INR)', 'Value (INR)', 'Status'];
       const rows = its.map(([id, i]) => {
         const b = bal(id);
-        const st = b <= 0 ? 'Out of stock' : b <= i.min ? 'Low stock' : 'Available';
-        return [i.name, i.code, i.cat, b, i.unit, i.rate, N(b * i.rate), i.min, st].map(csvCell).join(',');
+        const st = b <= 0 ? 'Out of stock' : 'In stock';
+        return [i.name, i.code, i.cat, b, i.unit, i.rate, N(b * i.rate), st].map(csvCell).join(',');
       });
       downloadFile(`SAR-Inventory-${today()}.csv`, [header.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
       say('Inventory CSV exported.', 'success');
