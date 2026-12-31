@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SAR Enterprises — Stock Register</title>
+  <meta name="claude:search" content="A stock register for SAR Enterprises. Add items, record stock entry and exit, and see balance, value, low stock and each item’s history. A navy signboard header with green inward and red outward marks.">
+
+  <!-- Fonts: Bricolage Grotesque (Display/KPIs) + Public Sans (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+            sans: ['"Public Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#162d63',
+              900: '#11224d',
+              950: '#0b1633',
+            },
+            gold: {
+              400: '#facc15',
+              500: '#f4b400',
+              600: '#d99b00',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth base transitions and scrollbar polish */
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Public Sans", system-ui, sans-serif;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .font-display { font-family: "Bricolage Grotesque", system-ui, sans-serif; }
+    
+    /* Custom subtle scrollbar for tables */
+    .table-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: transparent; }
+    .table-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
+    .table-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
+
+    /* Toast animation */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-enter { animation: slideUpFade 0.22s ease-out forwards; }
+
+    /* Signature subtle signboard pattern */
+    .header-pattern {
+      background-image: radial-gradient(rgba(244, 180, 0, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-[#0b1120] dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- ==================== HEADER SIGNBOARD ==================== -->
+  <header class="bg-navy-900 dark:bg-navy-950 text-white border-b-4 border-gold-500 shadow-lg header-pattern relative overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        
+        <!-- Brand Identity -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gold-500 text-navy-950 flex items-center justify-center shadow-md shrink-0">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight leading-none text-white">
+              SAR Enterprises
+            </h1>
+            <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-200">
+              <span class="inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-gold-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                Proprietor: <strong class="font-semibold text-white">Suhail Ahmed</strong>
+              </span>
+              <a href="tel:+919505050364" class="inline-flex items-center gap-1.5 text-gold-400 hover:text-gold-500 font-semibold transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                </svg>
+                9505050364
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Controls: Status Badge & Theme Toggle -->
+        <div class="flex items-center gap-2.5 self-start sm:self-center">
+          <span id="status" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 text-slate-100 border border-white/15 backdrop-blur-sm">
+            <span class="w-2 h-2 rounded-full bg-gold-500 animate-pulse" id="statusDot"></span>
+            <span id="statusText">Opening register…</span>
+          </span>
+
+          <button id="themeToggle" type="button" aria-label="Toggle Light/Dark Theme" title="Toggle Theme"
+            class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors cursor-pointer">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="iconSun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="iconMoon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- 1. KPI DASHBOARD STRIP -->
+    <section id="stats" aria-label="Key Inventory Metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Populated dynamically by render() -->
+    </section>
+
+    <!-- 2. MODERN TAB NAVIGATION -->
+    <nav id="nav" aria-label="Main Navigation"
+      class="flex items-center gap-1.5 p-1.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto table-scroll">
+      <!-- Populated dynamically by show() -->
+    </nav>
+
+    <!-- 3. ITEM DETAILS VIEW -->
+    <section id="items" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-900 dark:text-white">Item Details</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Manage stock balances, rates, and quick inward/outward actions.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="exportItemsCsv" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              Export CSV
+            </button>
+            <button type="button" data-tab="add"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-navy-900 hover:bg-navy-800 dark:bg-gold-500 dark:hover:bg-gold-600 text-white dark:text-navy-950 transition-colors shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+              </svg>
+              New Item
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters Toolbar -->
+        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+            <!-- Search Input -->
+            <div class="relative flex-1 max-w-md">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input id="q" type="search" placeholder="Search name, code, or category…" aria-label="Search items"
+                class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-gold-500">
+            </div>
+            <!-- Category Filter -->
+            <select id="catFilter" aria-label="Filter by category"
+              class="px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500 min-w-[150px]">
+              <option value="">All Categories</option>
+            </select>
+          </div>
+
+          <!-- Status Filter Pills -->
+          <div id="statusPills" class="flex items-center gap-1.5 flex-wrap">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Items Table Container -->
+      <div class="table-scroll overflow-x-auto" id="it"></div>
+    </section>
+
+    <!-- 4. STOCK ENTRY / EXIT FORM VIEW -->
+    <section id="entry" hidden class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div id="entryHeader" class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="entryIconBox" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+            <!-- Arrow SVG updated by show() -->
+          </div>
+          <div>
+            <h2 id="et" class="font-display text-xl font-bold text-slate-900 dark:text-white">Stock Entry</h2>
+            <p id="ed" class="text-xs text-slate-500 dark:text-slate-400">Record inward stock received from suppliers.</p>
+          </div>
+        </div>
+        <span id="entryBadge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">▲ Inward</span>
+      </div>
+
+      <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Form Fields -->
+        <form id="ef" class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <input type="hidden" name="type" value="in">
+
+          <label class="sm:col-span-2 block space-y-1.5">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Item *</span>
+            <select name="item" required
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
+            </select>
+          </label>
+
+          <label class="block space-y-1.5">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Quantity *</span>
+            <input name="qty" type="number" min="0.01" step="any" required placeholder="e.g. 10"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
+          </label>
+
+          <label class="block space-y-1.5">
+            <span id="rl" class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Purchase rate (₹) *</span>
+            <input name="rate" type="number" min="0" step="any" required placeholder="0.00"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
+          </label>
+
+          <label class="block space-y-1.5">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Date *</span>
+            <input name="date" type="date" required
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
+          </label>
+
+          <label class="block space-y-1.5">
+            <span id="pl" class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Supplier name</span>
+            <input name="party" type="text" placeholder="Optional"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
+          </label>
+
+          <label class="sm:col-span-2 block space-y-1.5">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Bill / Invoice Number</span>
+            <input name="bill" type="text" placeholder="Optional (e.g. INV-2026-001)"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
+          </label>
+
+          <div class="sm:col-span-2 pt-2">
+            <button id="sb" type="submit"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm text-white shadow-md transition-all cursor-pointer">
+              Save stock entry
+            </button>
+          </div>
+        </form>
+
+        <!-- Live Calculation Preview Card -->
+        <aside class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/80 p-5 flex flex-col justify-between space-y-5">
+          <div>
+            <h3 class="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4 flex items-center gap-2">
+              <svg class="w-4 h-4 text-gold-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+              </svg>
+              Live Summary
+            </h3>
+            <div class="space-y-3 text-sm">
+              <div class="flex justify-between items-center py-2 border-b border-slate-200 dark:border-slate-700">
+                <span class="text-slate-500 dark:text-slate-400">Current Stock</span>
+                <span id="prevCurrent" class="font-semibold text-slate-900 dark:text-white">—</span>
+              </div>
+              <div class="flex justify-between items-center py-2 border-b border-slate-200 dark:border-slate-700">
+                <span class="text-slate-500 dark:text-slate-400">Change</span>
+                <span id="prevChange" class="font-bold">—</span>
+              </div>
+              <div class="flex justify-between items-center py-2 border-b border-slate-200 dark:border-slate-700">
+                <span class="text-slate-500 dark:text-slate-400">New Balance</span>
+                <span id="prevNew" class="font-display font-bold text-lg text-slate-900 dark:text-white">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Transaction Value</div>
+            <div id="prevTotal" class="font-display text-2xl font-extrabold text-navy-900 dark:text-gold-400 mt-0.5">₹0</div>
+            <div id="prevWarn" class="text-xs font-semibold text-rose-600 dark:text-rose-400 mt-2 hidden"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 5. ADD ITEM VIEW -->
+    <section id="add" hidden class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-navy-900/10 dark:bg-gold-500/15 text-navy-900 dark:text-gold-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="font-display text-xl font-bold text-slate-900 dark:text-white">Add New Item</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Register a product into the SAR Enterprises inventory catalog.</p>
+        </div>
+      </div>
+
+      <form id="if" class="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl">
+        <label class="block space-y-1.5">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Item Name *</span>
+          <input name="name" type="text" required placeholder="e.g. Copper Wire 2.5mm"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
+        </label>
+
+        <label class="block space-y-1.5">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Item Code / SKU</span>
+          <input name="code" type="text" placeholder="e.g. CW-250"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
+        </label>
+
+        <label class="block space-y-1.5">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Category</span>
+          <input name="cat" type="text" list="catSuggestions" placeholder="e.g. Electricals"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
+          <datalist id="catSuggestions"></datalist>
+        </label>
+
+        <label class="block space-y-1.5">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Unit *</span>
+          <select name="unit"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
+            <option value="pcs">pcs</option>
+            <option value="kg">kg</option>
+            <option value="box">box</option>
+            <option value="bag">bag</option>
+            <option value="litre">litre</option>
+            <option value="metre">metre</option>
+            <option value="set">set</option>
+            <option value="roll">roll</option>
+          </select>
+        </label>
+
+        <label class="block space-y-1.5">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Purchase Rate (₹) *</span>
+          <input name="rate" type="number" min="0" step="any" required placeholder="0.00"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
+        </label>
+
+        <label class="block space-y-1.5">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Low Stock Alert At</span>
+          <input name="min" type="number" min="0" step="any" value="0"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
+        </label>
+
+        <div class="sm:col-span-2 pt-2 flex items-center gap-3">
+          <button type="submit"
+            class="px-6 py-3 rounded-xl font-bold text-sm bg-navy-900 hover:bg-navy-800 dark:bg-gold-500 dark:hover:bg-gold-600 text-white dark:text-navy-950 shadow-md transition-colors cursor-pointer">
+            Add item to register
+          </button>
+          <button type="button" data-tab="items"
+            class="px-4 py-3 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 6. HISTORY & LEDGER VIEW -->
+    <section id="history" hidden class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 id="ht" class="font-display text-xl font-bold text-slate-900 dark:text-white">History & Ledger</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Complete inward and outward stock movement log.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="all" hidden type="button"
+              class="px-3 py-2 text-xs font-semibold rounded-xl border border-gold-500/50 bg-gold-500/10 text-navy-900 dark:text-gold-400 hover:bg-gold-500/20 transition-colors">
+              Show all items
+            </button>
+            <button id="exportHistoryCsv" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- History Filters -->
+        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+            <select id="histItemFilter" aria-label="Filter history by item"
+              class="px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500 min-w-[180px]">
+              <option value="">All Items</option>
+            </select>
+
+            <div class="relative flex-1 max-w-sm">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input id="histQuery" type="search" placeholder="Search party or bill number…" aria-label="Search history"
+                class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-gold-500">
+            </div>
+          </div>
+
+          <!-- Type Filter Pills -->
+          <div id="typePills" class="flex items-center gap-1.5 flex-wrap">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <div id="hs" class="p-4 sm:p-5 space-y-6"></div>
+    </section>
+
+    <!-- 7. DAILY STOCK REPORT & SNAPSHOT VIEW -->
+    <section id="daily" hidden class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-900 dark:text-white">Daily Stock Report</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Opening, inward, outward, and closing balance for any selected date.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="dailyDate" type="date" aria-label="Select date for daily stock"
+              class="px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-gold-500">
+            <button id="saveDailyBtn" type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-navy-900 hover:bg-navy-800 dark:bg-gold-500 dark:hover:bg-gold-600 text-white dark:text-navy-950 transition-colors shadow-sm cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+              </svg>
+              Save Daily Snapshot
+            </button>
+            <button id="exportDailyCsv" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily KPI Summary & Status -->
+        <div id="dailySummary" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Daily Stock Table -->
+      <div class="table-scroll overflow-x-auto" id="dailyTable"></div>
+
+      <!-- Saved Snapshots List -->
+      <div class="p-4 sm:p-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
+        <h3 class="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Saved Daily Snapshots</h3>
+        <div id="savedSnapshots" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER WITH BACKUP TOOLS ==================== -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-3">
+    <div>
+      <strong class="text-slate-700 dark:text-slate-200">SAR Enterprises</strong> Stock Register • Records stored safely in your browser (<code class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800">localStorage</code>).
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="btnBackup" type="button"
+        class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-200/60 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold transition-colors cursor-pointer">
+        Export JSON Backup
+      </button>
+      <label class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-200/60 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold transition-colors cursor-pointer">
+        Import Backup
+        <input id="fileRestore" type="file" accept="application/json,.json" class="hidden">
+      </label>
+    </div>
+  </footer>
+
+  <!-- ==================== FLOATING TOAST ==================== -->
+  <div id="toast" role="status" aria-live="polite" hidden
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-xl text-sm font-semibold flex items-center gap-2.5 max-w-[92vw] toast-enter border">
+    <span id="toastIcon"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // ---------- Core Utilities ----------
+    const $ = s => document.querySelector(s);
+    const E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    const R = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    const N = n => Math.round(Number(n || 0) * 100) / 100;
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const today = () => {
+      const d = new Date();
+      return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    };
+
+    // ---------- Application State ----------
+    let data = { items: {}, entries: {}, daily: {} };
+    let db = null;
+    let ready = false;
+    let tab = 'items';
+    let pick = null;          // Selected item ID for history
+    let statusFilter = 'all'; // 'all' | 'ok' | 'low' | 'out' | 'attention'
+    let histType = 'all';     // 'all' | 'in' | 'out'
+    let busy = false;
+    let toastTimer = null;
+
+    // ---------- Toast Notification ----------
+    function say(text, kind = 'info') {
+      if (!text) return;
+      const el = $('#toast');
+      const icon = $('#toastIcon');
+      const txt = $('#toastText');
+      txt.textContent = text;
+
+      const styles = {
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        error: 'bg-rose-700 text-white border-rose-600',
+        info: 'bg-navy-900 text-white border-navy-800 dark:bg-slate-800 dark:border-slate-700'
+      };
+      const icons = {
+        success: '✓',
+        error: '!',
+        info: 'ℹ'
+      };
+
+      el.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-xl text-sm font-semibold flex items-center gap-2.5 max-w-[92vw] toast-enter border ${styles[kind] || styles.info}`;
+      icon.textContent = icons[kind] || icons.info;
+      el.hidden = false;
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+    }
+
+    // ---------- Theme Toggle (Light / Dark) ----------
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      $('#iconSun').classList.toggle('hidden', !isDark);
+      $('#iconMoon').classList.toggle('hidden', isDark);
+    }
+    (() => {
+      const saved = localStorage.getItem('sar_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+    })();
+    $('#themeToggle').addEventListener('click', () => {
+      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      localStorage.setItem('sar_theme', next);
+      applyTheme(next);
+    });
+
+    // ---------- Domain Calculations ----------
+    const bal = id => N(
+      Object.values(data.entries).reduce((sum, e) => e.item === id ? sum + (e.type === 'in' ? Number(e.qty) : -Number(e.qty)) : sum, 0)
+    );
+
+    // ---------- Navigation Tabs Config ----------
+    const tabs = [
+      { id: 'items', label: 'Item Details', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>` },
+      { id: 'entry', label: 'Stock Entry', badge: '▲', accent: 'emerald', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m0 0l-6-6m6 6l6-6"/>` },
+      { id: 'exit',  label: 'Stock Exit',  badge: '▼', accent: 'rose',    icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 20V4m0 0l-6 6m6-6l6 6"/>` },
+      { id: 'daily', label: 'Daily Stock', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>` },
+      { id: 'add',   label: 'Add Item',    icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>` },
+      { id: 'history', label: 'History & Ledger', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>` }
+    ];
+
+    function show(t, preselectItem = null) {
+      tab = t;
+      for (const k of ['items', 'add', 'history', 'daily']) {
+        $('#' + k).hidden = k !== t;
+      }
+      if (t === 'daily' && !$('#dailyDate').value) {
+        $('#dailyDate').value = today();
+      }
+
+      const isOut = t === 'exit';
+      const isEntryOrExit = t === 'entry' || isOut;
+      $('#entry').hidden = !isEntryOrExit;
+
+      if (isEntryOrExit) {
+        const f = $('#ef');
+        const nextType = isOut ? 'out' : 'in';
+        if (f.elements.type.value !== nextType || preselectItem) {
+          if (f.elements.type.value !== nextType) f.reset();
+          f.elements.type.value = nextType;
+          f.elements.date.value = f.elements.date.value || today();
+          if (preselectItem) {
+            f.querySelector('select[name="item"]').value = preselectItem;
+            const itemObj = data.items[preselectItem];
+            if (itemObj && !isOut) f.elements.rate.value = itemObj.rate;
+          }
+        }
+
+        // Theme entry/exit header
+        $('#et').textContent = isOut ? 'Stock Exit' : 'Stock Entry';
+        $('#ed').textContent = isOut
+          ? 'Record outward stock dispatched or sold to customers.'
+          : 'Record inward stock received from suppliers.';
+        $('#rl').textContent = isOut ? 'Selling rate (₹) *' : 'Purchase rate (₹) *';
+        $('#pl').textContent = isOut ? 'Customer name' : 'Supplier name';
+        $('#sb').textContent = isOut ? 'Save Stock Exit ▼' : 'Save Stock Entry ▲';
+
+        const iconBox = $('#entryIconBox');
+        const badge = $('#entryBadge');
+        const submitBtn = $('#sb');
+
+        if (isOut) {
+          iconBox.className = 'w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0';
+          iconBox.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>`;
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
+          badge.textContent = '▼ Outward';
+          submitBtn.className = 'w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm text-white bg-rose-600 hover:bg-rose-700 shadow-md transition-colors cursor-pointer';
+        } else {
+          iconBox.className = 'w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0';
+          iconBox.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>`;
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
+          badge.textContent = '▲ Inward';
+          submitBtn.className = 'w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition-colors cursor-pointer';
+        }
+        updatePreview();
+      }
+
+      // Render Navigation Bar
+      $('#nav').innerHTML = tabs.map(x => {
+        const active = x.id === t;
+        let cls = active
+          ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950 shadow-sm'
+          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        const badgeHtml = x.badge
+          ? `<span class="text-[11px] font-bold ${active ? (x.accent === 'emerald' ? 'text-emerald-300 dark:text-emerald-900' : 'text-rose-300 dark:text-rose-900') : (x.accent === 'emerald' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400')}">${x.badge}</span>`
+          : '';
+        return `<button type="button" data-tab="${x.id}" aria-pressed="${active}"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${cls}">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${x.icon}</svg>
+          <span>${x.label}</span>
+          ${badgeHtml}
+        </button>`;
+      }).join('');
+    }
+
+    // ---------- Live Preview for Entry/Exit ----------
+    function updatePreview() {
+      const f = $('#ef').elements;
+      const id = $('#ef select[name="item"]').value;
+      const type = f.type.value;
+      const qty = Number(f.qty.value || 0);
+      const rate = Number(f.rate.value || 0);
+      const item = data.items[id];
+      const warn = $('#prevWarn');
+
+      if (!item) {
+        $('#prevCurrent').textContent = '—';
+        $('#prevChange').textContent = '—';
+        $('#prevChange').className = 'font-bold text-slate-400';
+        $('#prevNew').textContent = '—';
+        $('#prevTotal').textContent = R(qty * rate);
+        warn.classList.add('hidden');
+        return;
+      }
+
+      const cur = bal(id);
+      const delta = type === 'in' ? qty : -qty;
+      const next = N(cur + delta);
+
+      $('#prevCurrent').textContent = `${cur} ${item.unit}`;
+      $('#prevChange').textContent = qty > 0 ? `${type === 'in' ? '+' : '−'}${N(qty)} ${item.unit}` : '0';
+      $('#prevChange').className = `font-bold ${type === 'in' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+      $('#prevNew').textContent = `${next} ${item.unit}`;
+      $('#prevTotal').textContent = R(qty * rate);
+
+      if (type === 'out' && qty > cur) {
+        warn.textContent = `Insufficient stock! Only ${cur} ${item.unit} available.`;
+        warn.classList.remove('hidden');
+      } else {
+        warn.classList.add('hidden');
+      }
+    }
+
+    // ---------- Main Render ----------
+    function render() {
+      const its = Object.entries(data.items).sort((a, b) => a[1].name.localeCompare(b[1].name));
+      const es = Object.entries(data.entries).sort((a, b) => b[1].date.localeCompare(a[1].date) || b[1].at - a[1].at);
+
+      const categories = [...new Set(its.map(([, i]) => (i.cat || '').trim()).filter(Boolean))].sort();
+      const totalVal = its.reduce((sum, [id, i]) => sum + bal(id) * Number(i.rate || 0), 0);
+      const lowCount = its.filter(([id, i]) => bal(id) <= Number(i.min || 0)).length;
+
+      const td = es.filter(([, e]) => e.date === today());
+      const tdInCount = td.filter(([, e]) => e.type === 'in').length;
+      const tdOutCount = td.filter(([, e]) => e.type === 'out').length;
+      const tdInVal = td.filter(([, e]) => e.type === 'in').reduce((s, [, e]) => s + e.qty * e.rate, 0);
+      const tdOutVal = td.filter(([, e]) => e.type === 'out').reduce((s, [, e]) => s + e.qty * e.rate, 0);
+      const tdNet = tdInVal - tdOutVal;
+
+      // 1. Render KPI Dashboard Strip
+      $('#stats').innerHTML = `
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Items</span>
+            <span class="w-8 h-8 rounded-lg bg-navy-900/10 dark:bg-slate-800 text-navy-900 dark:text-gold-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            </span>
+          </div>
+          <div class="mt-2 font-display text-3xl font-extrabold text-slate-900 dark:text-white">${its.length}</div>
+          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">${categories.length} ${categories.length === 1 ? 'category' : 'categories'}</div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Stock Value</span>
+            <span class="w-8 h-8 rounded-lg bg-gold-500/15 text-gold-600 dark:text-gold-400 flex items-center justify-center font-bold text-sm">₹</span>
+          </div>
+          <div class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-navy-900 dark:text-gold-400 truncate" title="${R(totalVal)}">${R(totalVal)}</div>
+          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">Current valuation at cost</div>
+        </div>
+
+        <button type="button" id="kpiLowBtn"
+          class="text-left bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border ${lowCount > 0 ? 'border-amber-300 dark:border-amber-700/60 hover:border-amber-400' : 'border-slate-200 dark:border-slate-800'} shadow-sm flex flex-col justify-between transition-all cursor-pointer group">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Low / Out of Stock</span>
+            <span class="w-8 h-8 rounded-lg ${lowCount > 0 ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400' : 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400'} flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </span>
+          </div>
+          <div class="mt-2 font-display text-3xl font-extrabold ${lowCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}">${lowCount}</div>
+          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400 group-hover:text-navy-900 dark:group-hover:text-gold-400 transition-colors">
+            ${lowCount > 0 ? 'Click to filter attention items →' : 'All stock levels healthy'}
+          </div>
+        </button>
+
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Today’s Activity</span>
+            <span class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-3 font-display text-2xl sm:text-3xl font-extrabold">
+            <span class="text-emerald-600 dark:text-emerald-400">▲ ${tdInCount}</span>
+            <span class="text-slate-300 dark:text-slate-700 text-xl font-normal">/</span>
+            <span class="text-rose-600 dark:text-rose-400">▼ ${tdOutCount}</span>
+          </div>
+          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Net value: <strong class="${tdNet >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${tdNet >= 0 ? '+' : ''}${R(tdNet)}</strong>
+          </div>
+        </div>
+      `;
+
+      // Populate Entry/Exit item dropdown
+      const sel = $('#ef select[name="item"]');
+      const oldSel = sel.value;
+      sel.innerHTML = '<option value="">Choose an item…</option>' + its.map(([id, i]) =>
+        `<option value="${E(id)}">${E(i.name)} (${bal(id)} ${E(i.unit)})</option>`
+      ).join('');
+      sel.value = oldSel;
+
+      // Populate category dropdown & datalist
+      const cf = $('#catFilter');
+      const oldCat = cf.value;
+      cf.innerHTML = '<option value="">All Categories</option>' + categories.map(c =>
+        `<option value="${E(c)}">${E(c)}</option>`
+      ).join('');
+      cf.value = categories.includes(oldCat) ? oldCat : '';
+
+      $('#catSuggestions').innerHTML = categories.map(c => `<option value="${E(c)}">`).join('');
+
+      // Render Status Filter Pills
+      const pills = [
+        { k: 'all', label: 'All' },
+        { k: 'ok', label: 'Available' },
+        { k: 'low', label: 'Low Stock' },
+        { k: 'out', label: 'Out of Stock' },
+      ];
+      if (statusFilter === 'attention') pills.push({ k: 'attention', label: 'Low / Out' });
+
+      $('#statusPills').innerHTML = pills.map(p => {
+        const active = statusFilter === p.k;
+        return `<button type="button" data-status="${p.k}"
+          class="px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+            active
+              ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950'
+              : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }">${p.label}</button>`;
+      }).join('');
+
+      // Filter items
+      const q = ($('#q').value || '').toLowerCase().trim();
+      const cat = cf.value;
+      const filteredItems = its.filter(([id, i]) => {
+        const b = bal(id);
+        const matchesQ = !q || (i.name + ' ' + (i.code || '') + ' ' + (i.cat || '')).toLowerCase().includes(q);
+        const matchesCat = !cat || (i.cat || '') === cat;
+        let matchesStatus = true;
+        if (statusFilter === 'ok') matchesStatus = b > i.min;
+        else if (statusFilter === 'low') matchesStatus = b > 0 && b <= i.min;
+        else if (statusFilter === 'out') matchesStatus = b <= 0;
+        else if (statusFilter === 'attention') matchesStatus = b <= i.min;
+        return matchesQ && matchesCat && matchesStatus;
+      });
+
+      // Render Items Table
+      if (!its.length) {
+        $('#it').innerHTML = `
+          <div class="p-10 text-center">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-slate-900 dark:text-white text-base">No items in your register yet</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Start building your inventory by adding your first item.</p>
+            <button type="button" data-tab="add" class="mt-4 px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 dark:bg-gold-500 dark:hover:bg-gold-600 text-white dark:text-navy-950 font-semibold text-sm transition-colors cursor-pointer">
+              Add your first item
+            </button>
+          </div>`;
+      } else if (!filteredItems.length) {
+        $('#it').innerHTML = `
+          <div class="p-10 text-center">
+            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">No items match your current search or filters.</p>
+            <button type="button" id="clearItemFilters" class="mt-3 text-xs font-semibold text-navy-900 dark:text-gold-400 hover:underline cursor-pointer">Clear filters</button>
+          </div>`;
+      } else {
+        $('#it').innerHTML = `
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+                <th class="px-4 py-3 font-semibold">Item</th>
+                <th class="px-4 py-3 font-semibold">Code</th>
+                <th class="px-4 py-3 font-semibold">Category</th>
+                <th class="px-4 py-3 font-semibold">In Stock</th>
+                <th class="px-4 py-3 font-semibold">Rate</th>
+                <th class="px-4 py-3 font-semibold">Value</th>
+                <th class="px-4 py-3 font-semibold">Status</th>
+                <th class="px-4 py-3 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              ${filteredItems.map(([id, i]) => {
+                const b = bal(id);
+                const statusBadge = b <= 0
+                  ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 whitespace-nowrap">Out of stock</span>`
+                  : b <= i.min
+                  ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 whitespace-nowrap">Low stock</span>`
+                  : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 whitespace-nowrap">Available</span>`;
+
+                return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                  <td class="px-4 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">${E(i.name)}</td>
+                  <td class="px-4 py-3 text-slate-500 dark:text-slate-400 whitespace-nowrap">${i.code ? `<code class="text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${E(i.code)}</code>` : '—'}</td>
+                  <td class="px-4 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">${E(i.cat || '—')}</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">${b} <span class="text-xs font-normal text-slate-500">${E(i.unit)}</span></td>
+                  <td class="px-4 py-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">${R(i.rate)}</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">${R(b * i.rate)}</td>
+                  <td class="px-4 py-3 whitespace-nowrap">${statusBadge}</td>
+                  <td class="px-4 py-3 whitespace-nowrap text-right">
+                    <div class="inline-flex items-center gap-1.5">
+                      <button type="button" data-quick-in="${E(id)}" title="Quick Stock Entry"
+                        class="px-2 py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 transition-colors cursor-pointer">+ In</button>
+                      <button type="button" data-quick-out="${E(id)}" title="Quick Stock Exit"
+                        class="px-2 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50 transition-colors cursor-pointer">- Out</button>
+                      <button type="button" data-view="${E(id)}"
+                        class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition-colors cursor-pointer">History</button>
+                      <button type="button" data-del="items/${E(id)}"
+                        class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-900/30 transition-colors cursor-pointer">Delete</button>
+                    </div>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>`;
+      }
+
+      // Render History Section
+      const histItemSel = $('#histItemFilter');
+      histItemSel.innerHTML = '<option value="">All Items</option>' + its.map(([id, i]) =>
+        `<option value="${E(id)}">${E(i.name)}</option>`
+      ).join('');
+      histItemSel.value = pick && data.items[pick] ? pick : '';
+
+      $('#ht').textContent = pick && data.items[pick] ? `History of ${data.items[pick].name}` : 'History & Ledger';
+      $('#all').hidden = !pick;
+
+      $('#typePills').innerHTML = [
+        { k: 'all', label: 'All Movements' },
+        { k: 'in', label: 'Entries ▲' },
+        { k: 'out', label: 'Exits ▼' }
+      ].map(p => {
+        const active = histType === p.k;
+        return `<button type="button" data-htype="${p.k}"
+          class="px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+            active
+              ? 'bg-navy-900 text-white dark:bg-gold-500 dark:text-navy-950'
+              : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }">${p.label}</button>`;
+      }).join('');
+
+      const hq = ($('#histQuery').value || '').toLowerCase().trim();
+      const renderLedgerTable = type => {
+        const rows = es.filter(([, e]) =>
+          e.type === type &&
+          (!pick || e.item === pick) &&
+          (!hq || ((e.party || '') + ' ' + (e.bill || '') + ' ' + (data.items[e.item]?.name || '')).toLowerCase().includes(hq))
+        );
+
+        const isIn = type === 'in';
+        const headingColor = isIn ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400';
+        const badgeClass = isIn
+          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+          : 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
+
+        const totalAmt = rows.reduce((s, [, e]) => s + e.qty * e.rate, 0);
+
+        return `
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-sm sm:text-base ${headingColor} flex items-center gap-2">
+                <span>${isIn ? '▲ Stock Entries (Inward)' : '▼ Stock Exits (Outward)'}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">${rows.length}</span>
+              </h3>
+              <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Total: <strong class="text-slate-900 dark:text-white">${R(totalAmt)}</strong></span>
+            </div>
+            ${rows.length ? `
+              <div class="table-scroll overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                  <thead>
+                    <tr class="text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+                      <th class="px-4 py-2.5 font-semibold">Date</th>
+                      <th class="px-4 py-2.5 font-semibold">Type</th>
+                      <th class="px-4 py-2.5 font-semibold">Item</th>
+                      <th class="px-4 py-2.5 font-semibold">Qty</th>
+                      <th class="px-4 py-2.5 font-semibold">Rate</th>
+                      <th class="px-4 py-2.5 font-semibold">Amount</th>
+                      <th class="px-4 py-2.5 font-semibold">Party</th>
+                      <th class="px-4 py-2.5 font-semibold">Bill No.</th>
+                      <th class="px-4 py-2.5 font-semibold text-right"></th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                    ${rows.map(([id, e]) => `
+                      <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                        <td class="px-4 py-2.5 whitespace-nowrap text-slate-600 dark:text-slate-300">${E(e.date)}</td>
+                        <td class="px-4 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${badgeClass}">${isIn ? '▲ Entry' : '▼ Exit'}</span></td>
+                        <td class="px-4 py-2.5 whitespace-nowrap font-semibold text-slate-900 dark:text-white">${E(data.items[e.item]?.name || 'Deleted item')}</td>
+                        <td class="px-4 py-2.5 whitespace-nowrap font-semibold text-slate-900 dark:text-white">${N(e.qty)}</td>
+                        <td class="px-4 py-2.5 whitespace-nowrap text-slate-600 dark:text-slate-300">${R(e.rate)}</td>
+                        <td class="px-4 py-2.5 whitespace-nowrap font-semibold text-slate-900 dark:text-white">${R(e.qty * e.rate)}</td>
+                        <td class="px-4 py-2.5 whitespace-nowrap text-slate-600 dark:text-slate-300">${E(e.party || '—')}</td>
+                        <td class="px-4 py-2.5 whitespace-nowrap text-slate-500 dark:text-slate-400">${E(e.bill || '—')}</td>
+                        <td class="px-4 py-2.5 whitespace-nowrap text-right">
+                          <button type="button" data-del="entries/${E(id)}"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-900/30 transition-colors cursor-pointer">Delete</button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<p class="p-6 text-center text-sm text-slate-500 dark:text-slate-400">No ${isIn ? 'stock entries' : 'stock exits'} recorded matching this filter.</p>`}
+          </div>`;
+      };
+
+      const typesToShow = histType === 'all' ? ['in', 'out'] : [histType];
+      $('#hs').innerHTML = typesToShow.map(renderLedgerTable).join('');
+
+      renderDaily();
+      updatePreview();
+    }
+
+    // ---------- Daily Stock Calculation & Rendering ----------
+    function computeDaily(date) {
+      const its = Object.entries(data.items).sort((a, b) => a[1].name.localeCompare(b[1].name));
+      const es = Object.values(data.entries);
+      let totOpen = 0, totIn = 0, totOut = 0, totCloseVal = 0;
+
+      const rows = its.map(([id, i]) => {
+        let open = 0, inQ = 0, outQ = 0;
+        for (const e of es) {
+          if (e.item !== id) continue;
+          const q = Number(e.qty || 0);
+          if (e.date < date) {
+            open += e.type === 'in' ? q : -q;
+          } else if (e.date === date) {
+            if (e.type === 'in') inQ += q;
+            else outQ += q;
+          }
+        }
+        const close = N(open + inQ - outQ);
+        const closeVal = N(close * Number(i.rate || 0));
+        totOpen += open;
+        totIn += inQ;
+        totOut += outQ;
+        totCloseVal += closeVal;
+        return { id, item: i, open: N(open), inQ: N(inQ), outQ: N(outQ), close, closeVal };
+      });
+
+      return { date, rows, totOpen: N(totOpen), totIn: N(totIn), totOut: N(totOut), totCloseVal: N(totCloseVal) };
+    }
+
+    function renderDaily() {
+      const dateInput = $('#dailyDate');
+      if (!dateInput) return;
+      const d = dateInput.value || today();
+      if (!dateInput.value) dateInput.value = d;
+
+      const snap = computeDaily(d);
+      const savedSnap = data.daily && data.daily[d];
+
+      $('#dailySummary').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Opening Qty</div>
+          <div class="font-display text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">${snap.totOpen}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200/70 dark:border-emerald-800/50">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Inward (+)</div>
+          <div class="font-display text-xl font-extrabold text-emerald-700 dark:text-emerald-400 mt-0.5">+${snap.totIn}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-900/20 border border-rose-200/70 dark:border-rose-800/50">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400">Outward (−)</div>
+          <div class="font-display text-xl font-extrabold text-rose-700 dark:text-rose-400 mt-0.5">−${snap.totOut}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-navy-900/5 dark:bg-gold-500/10 border border-navy-900/15 dark:border-gold-500/30">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-navy-900 dark:text-gold-400">Closing Value</div>
+          <div class="font-display text-xl font-extrabold text-navy-900 dark:text-gold-400 mt-0.5 truncate">${R(snap.totCloseVal)}</div>
+        </div>
+      `;
+
+      if (!snap.rows.length) {
+        $('#dailyTable').innerHTML = `<p class="p-8 text-center text-sm text-slate-500 dark:text-slate-400">Add items to see daily stock balances.</p>`;
+      } else {
+        $('#dailyTable').innerHTML = `
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+                <th class="px-4 py-3 font-semibold">Item</th>
+                <th class="px-4 py-3 font-semibold">Code</th>
+                <th class="px-4 py-3 font-semibold text-right">Opening</th>
+                <th class="px-4 py-3 font-semibold text-right text-emerald-700 dark:text-emerald-400">In (+)</th>
+                <th class="px-4 py-3 font-semibold text-right text-rose-700 dark:text-rose-400">Out (−)</th>
+                <th class="px-4 py-3 font-semibold text-right">Closing</th>
+                <th class="px-4 py-3 font-semibold text-right">Closing Value</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              ${snap.rows.map(r => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                  <td class="px-4 py-2.5 font-semibold text-slate-900 dark:text-white whitespace-nowrap">${E(r.item.name)}</td>
+                  <td class="px-4 py-2.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">${E(r.item.code || '—')}</td>
+                  <td class="px-4 py-2.5 text-right whitespace-nowrap text-slate-700 dark:text-slate-300">${r.open} ${E(r.item.unit)}</td>
+                  <td class="px-4 py-2.5 text-right whitespace-nowrap font-semibold text-emerald-600 dark:text-emerald-400">${r.inQ > 0 ? '+' + r.inQ : '0'}</td>
+                  <td class="px-4 py-2.5 text-right whitespace-nowrap font-semibold text-rose-600 dark:text-rose-400">${r.outQ > 0 ? '−' + r.outQ : '0'}</td>
+                  <td class="px-4 py-2.5 text-right whitespace-nowrap font-bold text-slate-900 dark:text-white">${r.close} ${E(r.item.unit)}</td>
+                  <td class="px-4 py-2.5 text-right whitespace-nowrap font-semibold text-slate-900 dark:text-white">${R(r.closeVal)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          ${savedSnap ? `<div class="px-4 py-2.5 bg-emerald-50 dark:bg-emerald-900/20 border-t border-emerald-200 dark:border-emerald-800/40 text-xs text-emerald-800 dark:text-emerald-300 font-medium">✓ Snapshot saved for ${E(d)} at ${new Date(savedSnap.savedAt).toLocaleString('en-IN')}</div>` : ''}
+        `;
+      }
+
+      const dates = Object.keys(data.daily || {}).sort((a, b) => b.localeCompare(a));
+      $('#savedSnapshots').innerHTML = dates.length
+        ? dates.map(dt => `
+            <button type="button" data-pick-date="${E(dt)}"
+              class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                dt === d
+                  ? 'bg-navy-900 text-white border-navy-900 dark:bg-gold-500 dark:text-navy-950 dark:border-gold-500'
+                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-gold-500'
+              }">
+              ${E(dt)} • ${R(data.daily[dt].totCloseVal || 0)}
+            </button>
+          `).join('')
+        : `<span class="text-xs text-slate-500 dark:text-slate-400">No snapshots saved yet. Click "Save Daily Snapshot" above to archive a day.</span>`;
+    }
+
+    // ---------- Persistence Layer ----------
+    async function write(c, id, v) {
+      if (!ready) { say('Still opening the register. Try again in a moment.', 'error'); return false; }
+      try {
+        if (db) {
+          const d = db.collection(c).doc(id);
+          await (v ? d.set(v) : d.delete());
+        } else {
+          const next = { ...data, [c]: { ...data[c] } };
+          v ? next[c][id] = v : delete next[c][id];
+          localStorage.setItem('sar', JSON.stringify(next));
+          data = next;
+          render();
+        }
+        return true;
+      } catch (e) {
+        say('Could not save. Check permissions and try again.', 'error');
+        return false;
+      }
+    }
+
+    // ---------- Form Submissions ----------
+    async function submit(ev, c, make, done) {
+      ev.preventDefault();
+      if (busy) return;
+      const f = ev.target;
+      const v = Object.fromEntries(new FormData(f));
+      const o = make(v);
+      if (!o) return;
+      busy = true;
+      if (await write(c, uid(), o)) {
+        say(done, 'success');
+        const currentType = f.elements.type?.value;
+        f.reset();
+        if (f.elements.type && currentType) f.elements.type.value = currentType;
+        if (f.elements.date) f.elements.date.value = today();
+        updatePreview();
+      }
+      busy = false;
+    }
+
+    $('#if').onsubmit = e => submit(e, 'items', v => ({
+      name: v.name.trim(),
+      code: (v.code || '').trim(),
+      cat: (v.cat || '').trim(),
+      unit: v.unit,
+      rate: +v.rate,
+      min: +v.min
+    }), 'Item added to register.');
+
+    $('#ef').onsubmit = e => submit(e, 'entries', v => {
+      const q = +v.qty;
+      if (v.type === 'out' && q > bal(v.item)) {
+        say(`Only ${bal(v.item)} in stock. Reduce the quantity.`, 'error');
+        return;
+      }
+      return {
+        type: v.type,
+        item: v.item,
+        qty: q,
+        rate: +v.rate,
+        date: v.date,
+        party: (v.party || '').trim(),
+        bill: (v.bill || '').trim(),
+        at: Date.now()
+      };
+    }, $('#ef').elements.type.value === 'out' ? 'Stock exit saved.' : 'Stock entry saved.');
+
+    // Auto-fill purchase rate on entry & live preview bindings
+    $('#ef select[name="item"]').addEventListener('change', e => {
+      const i = data.items[e.target.value];
+      const f = $('#ef').elements;
+      if (i && f.type.value === 'in') f.rate.value = i.rate;
+      updatePreview();
+    });
+    $('#ef').elements.qty.addEventListener('input', updatePreview);
+    $('#ef').elements.rate.addEventListener('input', updatePreview);
+    $('#ef').elements.date.value = today();
+
+    // Filters
+    $('#q').addEventListener('input', render);
+    $('#catFilter').addEventListener('change', render);
+    $('#histItemFilter').addEventListener('change', e => { pick = e.target.value || null; render(); });
+    $('#histQuery').addEventListener('input', render);
+    $('#dailyDate').addEventListener('change', renderDaily);
+
+    $('#saveDailyBtn').addEventListener('click', async () => {
+      const d = $('#dailyDate').value || today();
+      const snap = computeDaily(d);
+      const record = {
+        date: d,
+        savedAt: Date.now(),
+        totOpen: snap.totOpen,
+        totIn: snap.totIn,
+        totOut: snap.totOut,
+        totCloseVal: snap.totCloseVal,
+        items: snap.rows.map(r => ({
+          id: r.id,
+          name: r.item.name,
+          code: r.item.code || '',
+          unit: r.item.unit,
+          open: r.open,
+          inQ: r.inQ,
+          outQ: r.outQ,
+          close: r.close,
+          closeVal: r.closeVal
+        }))
+      };
+      if (await write('daily', d, record)) {
+        say(`Daily stock saved for ${d}.`, 'success');
+      }
+    });
+
+    $('#exportDailyCsv').addEventListener('click', () => {
+      const d = $('#dailyDate').value || today();
+      const snap = computeDaily(d);
+      if (!snap.rows.length) return say('No items to export.', 'error');
+      const header = ['Date', 'Item', 'Code', 'Unit', 'Opening', 'Inward (+)', 'Outward (-)', 'Closing', 'Closing Value (INR)'];
+      const rows = snap.rows.map(r => [d, r.item.name, r.item.code, r.item.unit, r.open, r.inQ, r.outQ, r.close, r.closeVal].map(csvCell).join(','));
+      downloadFile(`SAR-Daily-Stock-${d}.csv`, [header.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+      say(`Daily stock CSV exported for ${d}.`, 'success');
+    });
+
+    // ---------- Delegated Click Handler ----------
+    document.addEventListener('click', async e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const d = b.dataset;
+
+      if (d.pickDate) {
+        $('#dailyDate').value = d.pickDate;
+        renderDaily();
+        return;
+      }
+      if (b.id === 'clearItemFilters') {
+        $('#q').value = '';
+        $('#catFilter').value = '';
+        statusFilter = 'all';
+        render();
+        return;
+      }
+      if (d.status) { statusFilter = d.status; render(); return; }
+      if (d.htype) { histType = d.htype; render(); return; }
+      if (d.tab) {
+        if (d.tab === 'history') pick = null;
+        show(d.tab);
+        render();
+        return;
+      }
+      if (d.quickIn) { show('entry', d.quickIn); render(); return; }
+      if (d.quickOut) { show('exit', d.quickOut); render(); return; }
+      if (d.view) { pick = d.view; show('history'); render(); return; }
+      if (b.id === 'all') { pick = null; render(); return; }
+
+      if (d.del) {
+        const [c, id] = d.del.split('/');
+        const es = Object.values(data.entries);
+        if (c === 'items' && es.some(x => x.item === id)) {
+          return say('This item has history entries. Delete them in History first.', 'error');
+        }
+        if (c === 'entries') {
+          const x = data.entries[id];
+          if (x && x.type === 'in' && bal(x.item) < x.qty) {
+            return say('Delete the later exit first, or stock would go below zero.', 'error');
+          }
+        }
+        if (!d.sure) {
+          d.sure = '1';
+          b.textContent = 'Confirm?';
+          b.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white transition-colors cursor-pointer';
+          setTimeout(() => {
+            if (b.isConnected && b.dataset.sure === '1') {
+              delete b.dataset.sure;
+              b.textContent = 'Delete';
+              b.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-900/30 transition-colors cursor-pointer';
+            }
+          }, 3500);
+          return;
+        }
+        if (await write(c, id, null)) say('Deleted successfully.', 'success');
+      }
+    });
+
+    // ---------- CSV & JSON Export Utilities ----------
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+    const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+    $('#exportItemsCsv').addEventListener('click', () => {
+      const its = Object.entries(data.items).sort((a, b) => a[1].name.localeCompare(b[1].name));
+      if (!its.length) return say('No items to export.', 'error');
+      const header = ['Item Name', 'Code', 'Category', 'In Stock', 'Unit', 'Rate (INR)', 'Value (INR)', 'Low Alert At', 'Status'];
+      const rows = its.map(([id, i]) => {
+        const b = bal(id);
+        const st = b <= 0 ? 'Out of stock' : b <= i.min ? 'Low stock' : 'Available';
+        return [i.name, i.code, i.cat, b, i.unit, i.rate, N(b * i.rate), i.min, st].map(csvCell).join(',');
+      });
+      downloadFile(`SAR-Inventory-${today()}.csv`, [header.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+      say('Inventory CSV exported.', 'success');
+    });
+
+    $('#exportHistoryCsv').addEventListener('click', () => {
+      const es = Object.entries(data.entries).sort((a, b) => b[1].date.localeCompare(a[1].date) || b[1].at - a[1].at);
+      if (!es.length) return say('No history records to export.', 'error');
+      const header = ['Date', 'Type', 'Item', 'Qty', 'Rate (INR)', 'Amount (INR)', 'Party', 'Bill Number'];
+      const rows = es.map(([, e]) => [
+        e.date, e.type === 'in' ? 'Entry' : 'Exit',
+        data.items[e.item]?.name || 'Deleted item',
+        N(e.qty), e.rate, N(e.qty * e.rate), e.party, e.bill
+      ].map(csvCell).join(','));
+      downloadFile(`SAR-Ledger-${today()}.csv`, [header.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+      say('Ledger CSV exported.', 'success');
+    });
+
+    $('#btnBackup').addEventListener('click', () => {
+      downloadFile(`SAR-Backup-${today()}.json`, JSON.stringify(data, null, 2), 'application/json');
+      say('JSON backup exported.', 'success');
+    });
+
+    $('#fileRestore').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || typeof parsed.items !== 'object' || typeof parsed.entries !== 'object') {
+            throw new Error('Invalid format');
+          }
+          data = parsed;
+          localStorage.setItem('sar', JSON.stringify(data));
+          render();
+          say('Backup restored successfully.', 'success');
+        } catch (err) {
+          say('Invalid backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // ---------- Initialize ----------
+    function local() {
+      try {
+        const stored = JSON.parse(localStorage.getItem('sar'));
+        if (stored && typeof stored === 'object') {
+          data = { items: stored.items || {}, entries: stored.entries || {}, daily: stored.daily || {} };
+        }
+      } catch (e) {}
+      ready = true;
+      $('#statusText').textContent = 'Saved locally in browser';
+      $('#statusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+      render();
+    }
+
+    show(tab);
+    render();
+
+    (async () => {
+      try {
+        const d = window.claude?.use ? await window.claude.use('db') : null;
+        if (!d) return local();
+        db = d;
+        const got = {};
+        for (const c of ['items', 'entries', 'daily']) {
+          db.collection(c).onSnapshot(s => {
+            data[c] = Object.fromEntries(s.docs.map(x => [x.id, x.data()]));
+            got[c] = 1;
+            if (got.items && got.entries) {
+              ready = true;
+              $('#statusText').textContent = 'Synced online';
+              $('#statusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+            }
+            render();
+          }, () => {
+            ready = false;
+            $('#statusText').textContent = 'Offline / Error loading';
+            $('#statusDot').className = 'w-2 h-2 rounded-full bg-rose-400';
+          });
+        }
+      } catch (err) {
+        local();
+      }
+    })();
+  </script>
+</body>
+</html>
